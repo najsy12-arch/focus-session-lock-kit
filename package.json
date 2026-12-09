@@ -3,7 +3,11 @@
   "version": "0.1.0",
   "type": "module",
   "private": true,
-  "exports": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./away": "./away/index.mjs",
+    "./away/adapters": "./away/adapters.mjs"
+  },
   "scripts": {
     "test": "node --test"
   },

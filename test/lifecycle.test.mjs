@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {test} from "node:test";
+import {createAwayPolicy} from "../away/index.mjs";
+const make=()=>{const p=createAwayPolicy();p.update("start",0);return p;};
+test("off until explicitly started",()=>assert.equal(createAwayPolicy().update("background",1).status,"off"));
+test("grace period prevents brief departure notices",()=>{const p=make();assert.equal(p.update("background",1).status,"leaving");assert.equal(p.update("foreground",9999).notify,false);assert.equal(p.update("tick",10001).status,"present");});
+test("emits once even if the timer was suspended",()=>{const p=make();p.update("background",10);assert.deepEqual(p.update("tick",60000),{status:"away",notify:true});assert.equal(p.update("tick",60001).notify,false);});
+test("duplicate background events do not reset the start",()=>{const p=make();p.update("background",1);p.update("background",8000);assert.equal(p.update("tick",10001).status,"away");});
+test("an explicit lock turns classification unknown and suppresses notices",()=>{const p=make();p.update("background",1);assert.equal(p.update("locked",10).status,"unknown");assert.deepEqual(p.update("tick",20000),{status:"unknown",notify:false});assert.equal(p.update("foreground",20001).status,"present");});
+test("stop cancels pending notice and clock rollback does not invent one",()=>{const p=make();p.update("background",10);assert.equal(p.update("tick",9).status,"unknown");p.update("stop",20);assert.equal(p.update("tick",50000).status,"off");});
